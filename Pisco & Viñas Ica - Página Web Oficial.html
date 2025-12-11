@@ -1,0 +1,178 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pisco & Viñas Ica - Enoturismo Premium y Sostenible</title>
+    <meta name="description" content="Tours exclusivos por viñedos orgánicos en Ica. Catas privadas, talleres de pisco y experiencias únicas para viajeros premium.">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0fff4; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        .hero { 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1505576399279-565b52d4ac71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            height: 100vh;
+        }
+        .btn-primary { background-color: #D97706; transition: all 0.3s; }
+        .btn-primary:hover { background-color: #B45309; transform: scale(1.05); }
+    </style>
+</head>
+<body class="bg-green-50 text-gray-800">
+
+    <!-- HEADER -->
+    <header class="bg-green-800 text-white fixed top-0 w-full z-50 shadow-lg">
+        <div class="container mx-auto flex flex-wrap justify-between items-center py-4 px-6">
+            <div class="flex items-center">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Logo" class="h-12 rounded-full">
+                <h1 class="ml-4 text-2xl font-bold">Pisco & Viñas Ica</h1>
+            </div>
+            <nav class="hidden md:flex space-x-8 text-lg">
+                <a href="#inicio" class="hover:text-amber-300">Inicio</a>
+                <a href="#tours" class="hover:text-amber-300">Tours Premium</a>
+                <a href="#sobre" class="hover:text-amber-300">Sobre Nosotros</a>
+                <a href="#blog" class="hover:text-amber-300">Blog</a>
+                <a href="#reservas" class="hover:text-amber-300">Reservas</a>
+                <a href="#contacto" class="hover:text-amber-300">Contacto</a>
+            </nav>
+            <a href="#reservas" class="bg-amber-500 text-green-900 font-bold px-6 py-3 rounded-full hover:bg-amber-400">Reservar</a>
+            <button class="md:hidden">Menu</button>
+        </div>
+        <div class="text-center py-2 bg-green-900">Vive la Elegancia del Pisco: Enoturismo Exclusivo y Sostenible en Ica</div>
+    </header>
+
+    <!-- HERO -->
+    <section id="inicio" class="hero flex items-center justify-center text-center text-white">
+        <div class="max-w-4xl px-6">
+            <h2 class="text-5xl md:text-7xl font-bold mb-6">Descubre la Esencia del Pisco en Ica</h2>
+            <p class="text-xl md:text-2xl mb-10">Catas privadas, viñedos orgánicos y grupos de máximo 10 personas. Experiencias que transformarás en recuerdos de por vida.</p>
+            <a href="#reservas" class="btn-primary text-white text-xl px-10 py-5 rounded-full font-bold">Reservar Mi Experiencia Premium</a>
+        </div>
+    </section>
+
+    <!-- TOURS PREMIUM -->
+    <section id="tours" class="py-20 bg-green-100">
+        <div class="container mx-auto px-6 text-center">
+            <h3 class="text-4xl md:text-5xl font-bold text-green-900 mb-12">Nuestros Tours Premium</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Tour 1 -->
+                <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-105 transition">
+                    <img src="https://images.unsplash.com/photo-1585712853810-9e7e14f9f5c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Cata Exclusiva" class="w-full h-64 object-cover">
+                    <div class="p-8">
+                        <h4 class="text-2xl font-bold text-green-800 mb-3">Cata Exclusiva</h4>
+                        <p class="text-gray-700 mb-4">Visita privada con enólogo + cata de 5 piscos premium</p>
+                        <p class="text-3xl font-bold text-amber-600">S/ 300</p>
+                        <a href="#reservas" class="block mt-6 bg-green-800 text-white py-3 rounded-lg font-bold hover:bg-green-700">Reservar</a>
+                    </div>
+                </div>
+                <!-- Tour 2 -->
+                <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-105 transition">
+                    <img src="https://images.unsplash.com/photo-1505576399279-565b52d4ac71?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Viñedo al Atardecer" class="w-full h-64 object-cover">
+                    <div class="p-8">
+                        <h4 class="text-2xl font-bold text-green-800 mb-3">Viñedo al Atardecer</h4>
+                        <p class="text-gray-700 mb-4">Tour + cena maridada + buggy ecológico al ocaso</p>
+                        <p class="text-3xl font-bold text-amber-600">S/ 350</p>
+                        <a href="#reservas" class="block mt-6 bg-green-800 text-white py-3 rounded-lg font-bold hover:bg-green-700">Reservar</a>
+                    </div>
+                </div>
+                <!-- Tour 3 -->
+                <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-105 transition">
+                    <img src="https://images.unsplash.com/photo-1568734193629-fc92f0a8a4d0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Taller de Pisco" class="w-full h-64 object-cover">
+                    <div class="p-8">
+                        <h4 class="text-2xl font-bold text-green-800 mb-3">Taller de Pisco Sour</h4>
+                        <p class="text-gray-700 mb-4">Aprende a crear tu propio cóctel con ingredientes orgánicos</p>
+                        <p class="text-3xl font-bold text-amber-600">S/ 280</p>
+                        <a href="#reservas" class="block mt-6 bg-green-800 text-white py-3 rounded-lg font-bold hover:bg-green-700">Reservar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOBRE NOSOTROS -->
+    <section id="sobre" class="py-20 bg-amber-50">
+        <div class="container mx-auto px-6 text-center max-w-4xl">
+            <h3 class="text-4xl md:text-5xl font-bold text-green-900 mb-10">Sobre Nosotros</h3>
+            <p class="text-xl text-gray-700 leading-relaxed">
+                En Pisco & Viñas Ica creamos experiencias exclusivas que conectan a viajeros premium con la auténtica tradición del pisco peruano. 
+                Trabajamos con pequeños productores familiares, usamos prácticas 100% sostenibles y limitamos cada tour a 10 personas 
+                para garantizar una vivencia íntima e inolvidable en la Capital del Pisco.
+            </p>
+        </div>
+    </section>
+
+    <!-- CONTACTO / RESERVAS -->
+    <section id="reservas" class="py-20 bg-green-100">
+        <div class="container mx-auto px-6 text-center">
+            <h3 class="text-4xl md:text-5xl font-bold text-green-900 mb-10">Reserva Tu Experiencia</h3>
+            <form class="max-w-2xl mx-auto bg-white p-10 rounded-xl shadow-xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input type="text" placeholder="Nombre completo" class="p-4 border rounded-lg" required>
+                    <input type="email" placeholder="Email" class="p-4 border rounded-lg" required>
+                    <input type="tel" placeholder="Teléfono (WhatsApp)" class="p-4 border rounded-lg">
+                    <input type="date" class="p-4 border rounded-lg" required>
+                </div>
+                <textarea placeholder="Mensaje o preferencias" rows="4" class="w-full p-4 border rounded-lg mt-6"></textarea>
+                <button type="submit" class="mt-8 btn-primary text-white text-xl px-12 py-5 rounded-full font-bold">Enviar Reserva</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-green-900 text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Logo" class="h-16 mx-auto mb-6 rounded-full">
+            <div class="flex flex-wrap justify-center space-x-8 mb-6 text-lg">
+                <a href="#inicio" class="hover:text-amber-300">Inicio</a>
+                <a href="#tours" class="hover:text-amber-300">Tours</a>
+                <a href="#sobre" class="hover:text-amber-300">Sobre Nosotros</a>
+                <a href="#blog" class="hover:text-amber-300">Blog</a>
+                <a href="#contacto" class="hover:text-amber-300">Contacto</a>
+            </div>
+            <p class="mb-2">Tel: +51 987 654 321 | Email: info@piscoyvinasica.pe</p>
+            <p>Huacachina, Ica, Perú</p>
+            <p class="mt-6 text-sm">© 2025 Pisco & Viñas Ica - Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+</body>
+</html>
